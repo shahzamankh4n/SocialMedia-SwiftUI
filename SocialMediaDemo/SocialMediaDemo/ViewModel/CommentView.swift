@@ -17,7 +17,7 @@ struct CommentSheetView: View {
     @State private var newComment = ""
     @State private var comments: [Comment] = [
         Comment(username: "Rahul", text: "Amazing click 🔥"),
-        Comment(username: "Maya", text: "Beautiful place 😍")
+        Comment(username: "Maya", text: "Beautiful 😍")
     ]
     
     var body: some View {
@@ -42,7 +42,7 @@ struct CommentSheetView: View {
             
             Divider()
             
-            // 💬 List of all comments
+            // List of all comments
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(comments) { comment in

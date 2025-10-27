@@ -14,21 +14,24 @@ import CoreLocation
 class CoreDataManager {
     static let shared = CoreDataManager()
     
+    @Published var posts: [Post] = []
+    
     let container: NSPersistentContainer
     let context: NSManagedObjectContext
     
     init() {
-        container = NSPersistentContainer(name: "SocialMediaDemo") // same as .xcdatamodeld file name
+        container = NSPersistentContainer(name: "SocialMediaDemo")
         container.loadPersistentStores { _, error in
             if let error = error {
                 print("Error loading CoreData: \(error.localizedDescription)")
             }
         }
         context = container.viewContext
+        posts = fetchPosts()
     }
     
-    // MARK: Save Post
-    func savePost(image: UIImage, locationName: String, coordinate: CLLocationCoordinate2D) {
+    // MARK: Create Post
+    func createPost(image: UIImage, locationName: String, coordinate: CLLocationCoordinate2D) {
         let newPost = Post(context: context)
         newPost.id = UUID()
         newPost.imageData = image.jpegData(compressionQuality: 0.8)
@@ -38,6 +41,7 @@ class CoreDataManager {
         newPost.dscriptions = postDescriptions.randomElement()
         newPost.createdAt = Date()
         newPost.isLiked = false
+        posts.append(newPost)
         do {
             try context.save()
             print("✅ Post Saved Successfully")
@@ -47,6 +51,7 @@ class CoreDataManager {
     }
     
     
+    // MARK: Save Post
     func save() {
         do {
             try CoreDataManager.shared.context.save()

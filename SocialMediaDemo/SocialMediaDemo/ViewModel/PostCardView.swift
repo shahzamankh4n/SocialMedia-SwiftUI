@@ -10,7 +10,7 @@ import CoreData
 
 // MARK: - Post Card View
 struct PostCardView: View {
-    @ObservedObject var post: Post
+    @State var post: Post
     @State private var showCommentSheet = false
     @State private var commentText = ""
     
@@ -18,7 +18,6 @@ struct PostCardView: View {
         
         VStack(spacing: -5) {
         // Image
-            
             if let data = post.imageData,
                let uiImage = UIImage(data: data) {
                 Image(uiImage: uiImage)
@@ -86,7 +85,7 @@ struct PostCardView: View {
     
         .padding(12)
         .background(Color(.systemBackground))
-        .cornerRadius(8)
+        .cornerRadius(2)
         .shadow(radius: 0)
        }
     }

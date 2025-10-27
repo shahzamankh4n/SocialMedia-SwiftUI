@@ -17,7 +17,7 @@ struct TabBarView: View {
     @State private var userCoordinate: CLLocationCoordinate2D?
     @State private var userLocationAddress: String?
     @State private var showCommentSheet = false
-    
+    @StateObject private var locationManager = LocationManager()
     
     var body: some View {
         VStack {
@@ -29,6 +29,7 @@ struct TabBarView: View {
                     Button {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
                             selectedTab = tab
+                            locationManager.manager.startUpdatingLocation()
                             if tab == .post {
                                 showImagePicker = true
                                 showLocationPicker = true
@@ -67,13 +68,13 @@ struct TabBarView: View {
                         
                         if let image = selectedImage, let location = userLocationAddress {
                             
-                            CoreDataManager.shared.savePost(image: image, locationName: location, coordinate: coordinate)
-                            
-                            selectedTab = .home
-                            selectedImage = nil
-                            userLocationAddress = nil
+                            CoreDataManager.shared.createPost(image: image, locationName: location, coordinate: coordinate)
                         }
                         print("Address:", userLocationAddress ?? "Unknown")
+                        selectedTab = .home
+                        selectedImage = nil
+                        userLocationAddress = nil
+
                     }
                 }
             
@@ -81,7 +82,6 @@ struct TabBarView: View {
             .padding(.vertical, 10)
             .background(
                 Color(UIColor.systemBackground)
-
                     .ignoresSafeArea(edges: .bottom)
                     .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: -2)
             )        }

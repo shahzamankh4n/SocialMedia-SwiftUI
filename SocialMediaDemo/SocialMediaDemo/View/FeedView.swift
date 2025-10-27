@@ -8,10 +8,12 @@
 import SwiftUI
 import CoreData
 
+
+
 // MARK: - Main Feed View
 struct FeedView: View {
-    // Sample data (tu later Firebase ya API se load kar sakta hai)
-    @State private var posts: [Post] = []
+    
+    @State private var posts: [Post] = CoreDataManager.shared.posts
     
     var body: some View {
         NavigationView {
@@ -23,11 +25,8 @@ struct FeedView: View {
                 }
             }
             .navigationTitle("Feed")
-            
-            .onAppear {
-                posts = CoreDataManager.shared.fetchPosts()
-            }
         }
+        // Automatically start location updates when view appears
         TabBarView()
     }
 }
