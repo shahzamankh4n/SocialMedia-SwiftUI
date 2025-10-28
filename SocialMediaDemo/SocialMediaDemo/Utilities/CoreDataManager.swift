@@ -13,6 +13,8 @@ import CoreLocation
 
 class CoreDataManager: ObservableObject {
     
+    static let shared = CoreDataManager()
+    
     @Published var posts: [Post] = []
     @Published var comments: [Comment] = []
     
@@ -41,9 +43,9 @@ class CoreDataManager: ObservableObject {
         newPost.dscriptions = postDescriptions.randomElement()
         newPost.createdAt = Date()
         newPost.isLiked = false
-        posts.append(newPost)
         do {
             try context.save()
+            posts = fetchPosts()
             print("✅ Post Saved Successfully")
         } catch {
             print("❌ Failed to save post:", error.localizedDescription)
@@ -56,9 +58,9 @@ class CoreDataManager: ObservableObject {
         newComment.id = currentPost.id
         newComment.text = commentText
        // newComment.parentPost = currentPost
-        comments.append(newComment)
         do {
             try context.save()
+            comments = fetchComments(with: currentPost)
             print("✅ Comment Saved Successfully")
         } catch {
             print("❌ Failed to save comment:", error.localizedDescription)
@@ -71,6 +73,7 @@ class CoreDataManager: ObservableObject {
         if context.hasChanges {
             do {
                 try context.save()
+                
             } catch {
                 print(error.localizedDescription)
             }

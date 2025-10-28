@@ -14,7 +14,7 @@ struct PostCardView: View {
     @State var currentPost: Post
     @State private var showCommentSheet = false
     @State private var commentText = ""
-    @ObservedObject var coredata = CoreDataManager()
+    @ObservedObject var coredata = CoreDataManager.shared
     
     var body: some View {
         
@@ -47,7 +47,7 @@ struct PostCardView: View {
                 // Like Button
                 Button {
                     currentPost.isLiked.toggle()
-              //      coredata.save()
+                    coredata.save()
                 } label: {
                     Image(systemName: currentPost.isLiked ? "heart.fill" : "heart")
                         .font(.system(size: 22))

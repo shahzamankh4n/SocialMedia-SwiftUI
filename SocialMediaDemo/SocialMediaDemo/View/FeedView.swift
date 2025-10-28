@@ -13,15 +13,14 @@ import CoreData
 // MARK: - Main Feed View
 struct FeedView: View {
     
-    @ObservedObject var coredata = CoreDataManager()
-    @State private var posts: [Post] = []
+    @ObservedObject var coredata = CoreDataManager.shared
     
     var body: some View {
         NavigationView {
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    ForEach($coredata.posts) { posts in
-                        PostCardView(currentPost: posts.wrappedValue)
+                    ForEach($coredata.posts) { post in
+                        PostCardView(currentPost: post.wrappedValue)
                     }
                 }
             }

@@ -15,7 +15,7 @@ import CoreData
 
 struct CommentSheetView: View {
     @State private var newComment = ""
-    @ObservedObject var coredata = CoreDataManager()
+    @ObservedObject var coredata = CoreDataManager.shared
     @State private var comments: [Comment] = []
     @State var post: Post?
     

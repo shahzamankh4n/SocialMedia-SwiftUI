@@ -20,7 +20,7 @@ struct TabBarView: View {
     
     @State private var userLocationAddress: String?
     @State private var showCommentSheet = false
-    @ObservedObject var coredata = CoreDataManager()
+    @ObservedObject var coredata = CoreDataManager.shared
     
     @StateObject private var locationManager = LocationManager()
     
@@ -73,7 +73,7 @@ struct TabBarView: View {
                         
                         if let image = selectedImage, let location = userLocationAddress {
                             
-                            coredata.createPost(image: image, locationName: location, coordinate: coordinate)
+                            CoreDataManager.shared.createPost(image: image, locationName: location, coordinate: coordinate)
                             
                             print("Address:", userLocationAddress ?? "Unknown")
                             selectedTab = .home

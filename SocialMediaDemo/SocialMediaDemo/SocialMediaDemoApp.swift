@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct SocialMediaDemoApp: App {
-    @ObservedObject var persistenceController = CoreDataManager()
+    @ObservedObject var persistenceController = CoreDataManager.shared
 
     var body: some Scene {
         WindowGroup {
