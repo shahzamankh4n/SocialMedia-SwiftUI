@@ -10,15 +10,17 @@ import CoreData
 
 // MARK: - Post Card View
 struct PostCardView: View {
-    @State var post: Post
+    
+    @State var currentPost: Post
     @State private var showCommentSheet = false
     @State private var commentText = ""
+    @ObservedObject var coredata = CoreDataManager()
     
     var body: some View {
         
         VStack(spacing: -5) {
         // Image
-            if let data = post.imageData,
+            if let data = currentPost.imageData,
                let uiImage = UIImage(data: data) {
                 Image(uiImage: uiImage)
                     .resizable()
@@ -31,12 +33,12 @@ struct PostCardView: View {
         
         VStack(alignment: .leading, spacing: 5) {
             // Location
-            Text(post.locationName ?? "Unkown")
+            Text(currentPost.locationName ?? "Unkown")
                 .font(.subheadline)
                 .foregroundColor(.gray)
             
             // Description
-            Text(post.dscriptions ?? "N/A")
+            Text(currentPost.dscriptions ?? "N/A")
                 .font(.body)
                 .fontWeight(.medium)
             
@@ -44,19 +46,19 @@ struct PostCardView: View {
             HStack(alignment: .firstTextBaseline, spacing: 20) {
                 // Like Button
                 Button {
-                    post.isLiked.toggle()
-                    CoreDataManager.shared.save()
+                    currentPost.isLiked.toggle()
+              //      coredata.save()
                 } label: {
-                    Image(systemName: post.isLiked ? "heart.fill" : "heart")
+                    Image(systemName: currentPost.isLiked ? "heart.fill" : "heart")
                         .font(.system(size: 22))
-                        .foregroundColor(post.isLiked ? .red : .primary)
+                        .foregroundColor(currentPost.isLiked ? .red : .primary)
                 }
                 
                 // Comment Button
                 Button {
                     withAnimation {
-                        showCommentSheet.toggle()
-                        
+                        showCommentSheet = true
+              
                     }
                 } label: {
                     Image(systemName: "bubble.right")
@@ -80,7 +82,7 @@ struct PostCardView: View {
         }
             
         .sheet(isPresented: $showCommentSheet) {
-            CommentSheetView()
+            CommentSheetView(post: currentPost)
         }
     
         .padding(12)

@@ -11,10 +11,10 @@ import CoreData
 import CoreLocation
 
 
-class CoreDataManager {
-    static let shared = CoreDataManager()
+class CoreDataManager: ObservableObject {
     
     @Published var posts: [Post] = []
+    @Published var comments: [Comment] = []
     
     let container: NSPersistentContainer
     let context: NSManagedObjectContext
@@ -51,12 +51,29 @@ class CoreDataManager {
     }
     
     
+    func postCommentWith(with commentText: String, currentPost: Post) {
+        let newComment = Comment(context: context)
+        newComment.id = currentPost.id
+        newComment.text = commentText
+       // newComment.parentPost = currentPost
+        comments.append(newComment)
+        do {
+            try context.save()
+            print("✅ Comment Saved Successfully")
+        } catch {
+            print("❌ Failed to save comment:", error.localizedDescription)
+        }
+    }
+    
+    
     // MARK: Save Post
     func save() {
-        do {
-            try CoreDataManager.shared.context.save()
-        } catch {
-            print(error.localizedDescription)
+        if context.hasChanges {
+            do {
+                try context.save()
+            } catch {
+                print(error.localizedDescription)
+            }
         }
     }
     
@@ -69,6 +86,21 @@ class CoreDataManager {
             return try context.fetch(request)
         } catch {
             print("❌ Failed to fetch posts:", error.localizedDescription)
+            return []
+        }
+    }
+    
+    func fetchComments(with post: Post?) -> [Comment] {
+        let request: NSFetchRequest<Comment> = Comment.fetchRequest()
+        if let post = post {
+            request.predicate = NSPredicate(format: "parentPost == %@", post)
+            do {
+                return try context.fetch(request)
+            } catch {
+                print("❌ Failed to fetch posts:", error.localizedDescription)
+                return []
+            }
+        } else {
             return []
         }
     }

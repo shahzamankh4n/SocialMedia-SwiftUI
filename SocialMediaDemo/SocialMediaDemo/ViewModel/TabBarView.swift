@@ -11,12 +11,17 @@ import CoreLocation
 struct TabBarView: View {
     
     @State private var selectedTab: Tab = .home
+    
     @State private var showImagePicker = false
     @State private var showLocationPicker = false
+    
     @State private var selectedImage: UIImage?
     @State private var userCoordinate: CLLocationCoordinate2D?
+    
     @State private var userLocationAddress: String?
     @State private var showCommentSheet = false
+    @ObservedObject var coredata = CoreDataManager()
+    
     @StateObject private var locationManager = LocationManager()
     
     var body: some View {
@@ -68,13 +73,13 @@ struct TabBarView: View {
                         
                         if let image = selectedImage, let location = userLocationAddress {
                             
-                            CoreDataManager.shared.createPost(image: image, locationName: location, coordinate: coordinate)
+                            coredata.createPost(image: image, locationName: location, coordinate: coordinate)
+                            
+                            print("Address:", userLocationAddress ?? "Unknown")
+                            selectedTab = .home
+                            selectedImage = nil
+                            userLocationAddress = nil
                         }
-                        print("Address:", userLocationAddress ?? "Unknown")
-                        selectedTab = .home
-                        selectedImage = nil
-                        userLocationAddress = nil
-
                     }
                 }
             

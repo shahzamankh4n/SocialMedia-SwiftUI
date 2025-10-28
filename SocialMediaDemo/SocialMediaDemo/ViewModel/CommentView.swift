@@ -6,19 +6,18 @@
 //
 
 import SwiftUI
-
-struct Comment: Identifiable {
-    let id = UUID()
-    let username: String
-    let text: String
-}
+import CoreData
+//struct Comment: Identifiable {
+//    let id = UUID()
+//    let username: String
+//    let text: String
+//}
 
 struct CommentSheetView: View {
     @State private var newComment = ""
-    @State private var comments: [Comment] = [
-        Comment(username: "Rahul", text: "Amazing click 🔥"),
-        Comment(username: "Maya", text: "Beautiful 😍")
-    ]
+    @ObservedObject var coredata = CoreDataManager()
+    @State private var comments: [Comment] = []
+    @State var post: Post?
     
     var body: some View {
         VStack(spacing: 0) {
@@ -29,10 +28,11 @@ struct CommentSheetView: View {
                     .padding(.horizontal)
                 
                 Button("Post") {
-                    if !newComment.isEmpty {
-                        let new = Comment(username: "You", text: newComment)
-                        comments.append(new)
+                    if !newComment.isEmpty, let post = post {
+                        coredata.postCommentWith(with: newComment, currentPost: post)
+                        comments = []
                         newComment = ""
+                        comments = coredata.fetchComments(with: post)
                     }
                 }
                 .padding(.trailing)
@@ -47,10 +47,10 @@ struct CommentSheetView: View {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(comments) { comment in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(comment.username)
+                            Text("You")
                                 .font(.caption)
                                 .fontWeight(.semibold)
-                            Text(comment.text)
+                            Text(comment.text ?? "N/A")
                                 .font(.body)
                         }
                         .padding(.horizontal)
@@ -61,5 +61,11 @@ struct CommentSheetView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        
+        .onAppear {
+            if let currentPost = post {
+                comments = coredata.fetchComments(with: currentPost)
+            }
+        }
     }
 }
